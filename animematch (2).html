@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeMatch — Find your next favorite anime</title>
+  <meta name="description" content="Discover anime picked around your genres, mood, and watch preferences.">
+  <style>
+    :root {
+      --bg: #09090c;
+      --panel: #141419;
+      --panel-2: #1b1b22;
+      --text: #f7f4f4;
+      --muted: #aaa4aa;
+      --red: #ef3038;
+      --red-dark: #a91420;
+      --line: rgba(255,255,255,.09);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--text); background:
+        radial-gradient(ellipse at 80% 0%, rgba(150,18,30,.22), transparent 38%),
+        radial-gradient(ellipse at 0% 35%, rgba(90,12,22,.15), transparent 35%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 10; backdrop-filter: blur(16px);
+      background: rgba(9,9,12,.78); border-bottom: 1px solid var(--line);
+    }
+    .nav { height: 74px; display:flex; align-items:center; justify-content:space-between; }
+    .logo { font-size: 1.35rem; font-weight: 900; letter-spacing: -.7px; }
+    .logo span { color: var(--red); }
+    .nav-links { display:flex; gap:26px; color:var(--muted); font-size:.92rem; }
+    .nav-links a:hover { color: white; }
+    .nav-cta, .primary {
+      border: 0; color: white; font-weight: 800; border-radius: 999px;
+      background: linear-gradient(135deg, #ff454d, #bd1425);
+      box-shadow: 0 8px 28px rgba(220,30,45,.22);
+      padding: 12px 19px;
+    }
+    .nav-cta:hover, .primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .hero { padding: 86px 0 68px; display:grid; grid-template-columns: 1.1fr .9fr; gap:48px; align-items:center; }
+    .eyebrow { color:#ff6269; text-transform:uppercase; letter-spacing:2.5px; font-size:.72rem; font-weight:900; }
+    h1 { font-size: clamp(3rem, 7vw, 5.6rem); line-height:.98; letter-spacing:-4px; margin:18px 0 20px; }
+    h1 span { color:var(--red); }
+    .hero p { color:var(--muted); font-size:1.08rem; line-height:1.7; max-width:540px; }
+    .hero-actions { display:flex; gap:14px; align-items:center; margin-top:30px; flex-wrap:wrap; }
+    .secondary { background:transparent; border:1px solid var(--line); color:white; padding:12px 19px; border-radius:999px; font-weight:750; }
+    .hero-art {
+      min-height:390px; border:1px solid rgba(255,70,80,.22); border-radius:28px; overflow:hidden;
+      position:relative; display:flex; align-items:end; padding:28px;
+      background:
+        linear-gradient(0deg, rgba(8,8,12,.95), rgba(8,8,12,.05) 70%),
+        radial-gradient(circle at 55% 32%, rgba(255,45,60,.45), transparent 36%),
+        linear-gradient(135deg,#301016,#111118 55%,#4a1019);
+      box-shadow: 0 30px 90px rgba(0,0,0,.35);
+    }
+    .hero-art:before, .hero-art:after { content:""; position:absolute; border:1px solid rgba(255,90,100,.22); transform:rotate(28deg); }
+    .hero-art:before { width:260px;height:460px; right:80px;top:-80px; }
+    .hero-art:after { width:160px;height:390px; right:180px;top:-20px; }
+    .art-stamp { position:absolute; top:24px; right:24px; border:1px solid rgba(255,255,255,.2); border-radius:99px; padding:8px 12px; color:#ffdadd; font-size:.72rem; letter-spacing:1px; }
+    .art-copy { position:relative; z-index:1; }
+    .art-copy strong { display:block; font-size:2rem; letter-spacing:-1px; }
+    .art-copy span { color:#d7b9bd; font-size:.9rem; }
+    .section { padding:32px 0 72px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:22px; }
+    h2 { margin:0; font-size:clamp(1.7rem,4vw,2.35rem); letter-spacing:-1.2px; }
+    .section-head p { margin:8px 0 0; color:var(--muted); }
+    .chips { display:flex; gap:9px; flex-wrap:wrap; margin:20px 0 26px; }
+    .chip { border:1px solid var(--line); border-radius:99px; padding:8px 13px; color:#d9d3d7; font-size:.85rem; background:rgba(255,255,255,.025); }
+    .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:17px; }
+    .anime-card { background:linear-gradient(180deg,#19191f,#111116); border:1px solid var(--line); border-radius:17px; overflow:hidden; transition:.2s; }
+    .anime-card:hover { transform:translateY(-5px); border-color:rgba(255,65,75,.5); }
+    .poster { height:205px; display:flex; align-items:end; padding:15px; position:relative; overflow:hidden; background:linear-gradient(135deg,#55131e,#17131b 65%,#2d1118); }
+    .poster:before { content:""; position:absolute; width:170px;height:170px; border:1px solid rgba(255,255,255,.16); border-radius:50%; top:-45px;right:-30px; box-shadow:0 0 0 18px rgba(255,255,255,.025),0 0 0 38px rgba(255,255,255,.02); }
+    .poster:after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(0,0,0,.62),transparent 75%); }
+    .poster-label { position:relative; z-index:1; font-size:.72rem; font-weight:900; letter-spacing:1.8px; color:#ffe2e4; text-transform:uppercase; }
+    .card-body { padding:15px; }
+    .card-body h3 { margin:0 0 7px; font-size:1.03rem; }
+    .meta { color:var(--muted); font-size:.78rem; }
+    .card-body p { color:#c5bec4; font-size:.85rem; line-height:1.55; min-height:66px; }
+    .tag-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .tag { color:#ffb4b8; background:rgba(239,48,56,.1); border:1px solid rgba(239,48,56,.2); border-radius:99px; padding:5px 8px; font-size:.68rem; }
+    .quiz-wrap { display:none; padding:54px 0 80px; }
+    .quiz-panel { max-width:760px; margin:auto; padding:clamp(22px,5vw,42px); border:1px solid var(--line); background:rgba(20,20,25,.92); border-radius:24px; box-shadow:0 25px 80px rgba(0,0,0,.28); }
+    .progress { height:5px; border-radius:99px; background:#303038; overflow:hidden; margin:22px 0 32px; }
+    .progress span { display:block; height:100%; width:33.3%; background:var(--red); transition:width .25s; }
+    .step-count { color:#ff747b; font-size:.75rem; font-weight:900; letter-spacing:1.5px; text-transform:uppercase; }
+    .question { font-size:clamp(1.7rem,4vw,2.4rem); letter-spacing:-1px; margin:12px 0 8px; }
+    .hint { color:var(--muted); margin:0 0 25px; line-height:1.6; }
+    .options { display:grid; grid-template-columns:repeat(2,1fr); gap:11px; }
+    .option { text-align:left; color:#eee; background:#1d1d25; border:1px solid #33333c; border-radius:13px; padding:15px; transition:.15s; }
+    .option:hover { border-color:#a83a43; }
+    .option.selected { border-color:var(--red); background:rgba(239,48,56,.13); box-shadow:inset 0 0 0 1px rgba(239,48,56,.2); }
+    .quiz-actions { display:flex; justify-content:space-between; gap:12px; margin-top:28px; }
+    .quiz-actions button:disabled { opacity:.35; cursor:not-allowed; }
+    .results { display:none; padding:54px 0 80px; }
+    .result-intro { margin-bottom:28px; }
+    .result-intro p { color:var(--muted); }
+    .result-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:17px; }
+    .match { color:#ff858b; font-size:.73rem; font-weight:850; margin-bottom:7px; }
+    .save { margin-top:14px; width:100%; border:1px solid rgba(255,255,255,.15); background:transparent; color:white; border-radius:10px; padding:9px; font-weight:750; }
+    .save.saved { background:rgba(239,48,56,.14); border-color:rgba(239,48,56,.45); color:#ff9da2; }
+    .watchlist, .all-anime { display:none; padding:50px 0 80px; }
+    .library-controls { display:grid; grid-template-columns:1fr 220px; gap:12px; margin:24px 0; }
+    .library-controls input, .library-controls select { width:100%; color:var(--text); background:#1b1b22; border:1px solid #393943; border-radius:12px; padding:13px 15px; outline:none; }
+    .library-controls input:focus, .library-controls select:focus { border-color:var(--red); }
+    .library-count { color:var(--muted); margin:0 0 18px; font-size:.9rem; }
+    @media(max-width:560px) { .library-controls { grid-template-columns:1fr; } }
+    .empty { color:var(--muted); border:1px dashed #444; padding:28px; border-radius:16px; text-align:center; }
+    footer { border-top:1px solid var(--line); padding:28px 0; color:var(--muted); font-size:.82rem; }
+    .footer-inner { display:flex; justify-content:space-between; gap:15px; flex-wrap:wrap; }
+    @media(max-width:850px) { .hero { grid-template-columns:1fr; padding-top:60px; } .hero-art { min-height:270px; } .cards { grid-template-columns:repeat(2,1fr); } .result-grid { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:560px) { .container{width:min(100% - 28px,1120px)} .nav{height:65px}.nav-links{gap:12px;font-size:.8rem}.nav-cta{display:none} h1{letter-spacing:-2px}.hero{padding:52px 0 40px}.cards,.result-grid{grid-template-columns:1fr 1fr;gap:10px}.poster{height:155px}.card-body{padding:11px}.card-body p{font-size:.78rem;min-height:86px}.options{grid-template-columns:1fr}.section{padding-bottom:50px} }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a class="logo" href="#" onclick="showHome();return false;">ANIME<span>MATCH</span></a>
+    <nav class="nav-links">
+      <a href="#" onclick="showHome();return false;">Discover</a>
+      <a href="#" onclick="startQuiz();return false;">Find anime</a>
+      <a href="#" onclick="showAllAnime();return false;">All anime</a>
+      <a href="#" onclick="showWatchlist();return false;">My watchlist</a>
+    </nav>
+    <button class="nav-cta" onclick="startQuiz()">Take the quiz ↗</button>
+  </div>
+</header>
+
+<main id="home">
+  <div class="container hero">
+    <div>
+      <div class="eyebrow">Your next obsession starts here</div>
+      <h1>Find anime<br>that feels <span>like you.</span></h1>
+      <p>Not sure what to watch next? Tell us what you love, choose your vibe, and discover anime that matches your taste.</p>
+      <div class="hero-actions">
+        <button class="primary" onclick="startQuiz()">Find my anime <span aria-hidden="true">→</span></button>
+        <button class="secondary" onclick="document.getElementById('popular').scrollIntoView({behavior:'smooth'})">Explore anime</button>
+      </div>
+    </div>
+    <div class="hero-art" aria-label="Abstract black and red anime-inspired artwork">
+      <div class="art-stamp">PERSONALIZED DISCOVERY</div>
+      <div class="art-copy"><strong>Your taste. Your anime.</strong><span>A better way to decide what to watch next.</span></div>
+    </div>
+  </div>
+
+  <section class="container section" id="popular">
+    <div class="section-head">
+      <div><div class="eyebrow">A few places to start</div><h2>Popular picks</h2><p>Explore a few fan-favorite starting points.</p></div>
+    </div>
+    <div class="cards" id="popularCards"></div>
+  </section>
+</main>
+
+<section class="container quiz-wrap" id="quiz">
+  <div class="quiz-panel">
+    <div class="step-count" id="stepCount">Question 1 of 3</div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <h2 class="question" id="question">Which genres do you enjoy?</h2>
+    <p class="hint" id="hint">Choose as many as you like.</p>
+    <div class="options" id="options"></div>
+    <div class="quiz-actions">
+      <button class="secondary" id="backBtn" onclick="previousStep()" disabled>Back</button>
+      <button class="primary" id="nextBtn" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+</section>
+
+<section class="container results" id="results">
+  <div class="result-intro">
+    <div class="eyebrow">Picked around your taste</div>
+    <h2>Your anime matches</h2>
+    <p id="resultSummary">Here are some shows to check out.</p>
+  </div>
+  <div class="result-grid" id="resultGrid"></div>
+  <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
+    <button class="primary" onclick="startQuiz()">Retake quiz</button>
+    <button class="secondary" onclick="showHome()">Back to discover</button>
+  </div>
+</section>
+
+<section class="container watchlist" id="watchlist">
+  <div class="eyebrow">Saved for later</div><h2>My watchlist</h2>
+  <p style="color:var(--muted)">Your saved anime will appear here on this device.</p>
+  <div class="result-grid" id="watchGrid"></div>
+</section>
+
+<section class="container all-anime" id="allAnime">
+  <div class="eyebrow">Explore the library</div>
+  <h2>All anime</h2>
+  <p style="color:var(--muted);line-height:1.6">Browse the AnimeMatch collection, search by title, or narrow it down by genre.</p>
+  <div class="library-controls">
+    <input id="animeSearch" type="search" placeholder="Search anime titles..." oninput="renderAllAnime()" aria-label="Search anime titles">
+    <select id="genreFilter" onchange="renderAllAnime()" aria-label="Filter by genre">
+      <option value="">All genres</option>
+      <option>Action</option><option>Adventure</option><option>Comedy</option><option>Drama</option><option>Fantasy</option><option>Horror</option><option>Mystery</option><option>Romance</option><option>Sci-Fi</option><option>Slice of Life</option><option>Sports</option><option>Supernatural</option>
+    </select>
+  </div>
+  <p class="library-count" id="libraryCount" aria-live="polite"></p>
+  <div class="cards" id="allAnimeGrid"></div>
+</section>
+
+<footer><div class="container footer-inner"><span><strong>ANIME<span style="color:var(--red)">MATCH</span></strong> · Discover your next favorite.</span><span>Fan-made discovery demo. Anime details are starter examples.</span></div></footer>
+
+<script>
+const anime = [
+  {title:"Mob Psycho 100",episodes:"37 episodes",genres:["Action","Comedy","Supernatural"],mood:["Emotional","Funny","Exciting"],length:"Short",description:"A kind-hearted teen with extraordinary powers learns what it means to grow as a person.",why:"A strong mix of hilarious moments, exciting action, and heartfelt character growth.",label:"Heart + humor"},
+  {title:"Fullmetal Alchemist: Brotherhood",episodes:"64 episodes",genres:["Action","Adventure","Comedy","Fantasy"],mood:["Emotional","Exciting"],length:"Long",description:"Two brothers set out on a difficult journey to restore what they have lost.",why:"Big adventures, memorable humor, and an emotional story about family and perseverance.",label:"Epic adventure"},
+  {title:"Assassination Classroom",episodes:"47 episodes",genres:["Action","Comedy","Sci-Fi"],mood:["Emotional","Funny"],length:"Medium",description:"A class of students takes on an unusual teacher while learning about themselves.",why:"The comedy and action are balanced by meaningful friendships and character moments.",label:"Funny + heartfelt"},
+  {title:"Spy x Family",episodes:"Ongoing",genres:["Action","Comedy","Slice of Life"],mood:["Funny","Feel-good","Emotional"],length:"Any",description:"A spy, an assassin, and a telepath build an unexpected family.",why:"A fun blend of action, comedy, and warm family moments.",label:"Feel-good fun"},
+  {title:"Demon Slayer",episodes:"Multiple seasons",genres:["Action","Adventure","Fantasy"],mood:["Emotional","Exciting"],length:"Any",description:"A determined young hero searches for a way to help his sister.",why:"Energetic battles and an emotional story centered on family and compassion.",label:"Action + emotion"},
+  {title:"One Piece",episodes:"Long-running",genres:["Action","Adventure","Comedy","Fantasy"],mood:["Emotional","Funny","Exciting"],length:"Long",description:"A cheerful pirate crew travels the seas in search of a legendary treasure.",why:"Huge adventures, silly comedy, loyal friendships, and emotional backstories.",label:"A huge journey"},
+  {title:"Haikyu!!",episodes:"85 episodes",genres:["Comedy","Sports","Drama"],mood:["Exciting","Emotional","Feel-good"],length:"Long",description:"A determined volleyball player works toward his dream with his teammates.",why:"Funny team dynamics, exciting matches, and uplifting character journeys.",label:"Team spirit"},
+  {title:"Naruto",episodes:"Long-running",genres:["Action","Adventure","Comedy"],mood:["Emotional","Exciting","Funny"],length:"Long",description:"A young ninja works hard to earn recognition and protect his friends.",why:"A mix of action, humor, friendship, and emotional growth.",label:"Classic adventure"},
+  {title:"My Hero Academia",episodes:"Multiple seasons",genres:["Action","Adventure","Sci-Fi"],mood:["Exciting","Emotional"],length:"Long",description:"A determined student works toward becoming a hero in a world of superpowers.",why:"Superpowered action, school friendships, and inspiring character growth.",label:"Hero journey"},
+  {title:"Dr. Stone",episodes:"Multiple seasons",genres:["Adventure","Comedy","Sci-Fi"],mood:["Exciting","Funny","Feel-good"],length:"Long",description:"A science-loving teen tries to rebuild civilization after humanity is mysteriously turned to stone.",why:"Creative science adventures, clever problem-solving, and a lively cast.",label:"Science adventure"},
+  {title:"Kaguya-sama: Love Is War",episodes:"Multiple seasons",genres:["Comedy","Romance","Slice of Life"],mood:["Funny","Feel-good"],length:"Medium",description:"Two clever students turn their growing feelings into a series of ridiculous mind games.",why:"Fast, playful comedy with sweet romantic moments.",label:"Rom-com games"},
+  {title:"Fruits Basket",episodes:"63 episodes",genres:["Romance","Drama","Fantasy"],mood:["Emotional","Feel-good"],length:"Long",description:"A kind student becomes involved with a family carrying a mysterious secret.",why:"Warm friendships, emotional storytelling, and gentle fantasy.",label:"Heartfelt story"},
+  {title:"Your Lie in April",episodes:"22 episodes",genres:["Romance","Drama","Music"],mood:["Emotional"],length:"Short",description:"A young pianist rediscovers music after meeting an energetic violinist.",why:"A moving story about music, friendship, and finding inspiration.",label:"Music + emotion"},
+  {title:"Horimiya",episodes:"26 episodes",genres:["Romance","Comedy","Slice of Life"],mood:["Feel-good","Funny","Emotional"],length:"Short",description:"Two classmates discover unexpected sides of each other outside school.",why:"Charming relationships, everyday humor, and a cozy school-life feel.",label:"Sweet romance"},
+  {title:"Komi Can't Communicate",episodes:"24 episodes",genres:["Comedy","Romance","Slice of Life"],mood:["Funny","Feel-good"],length:"Short",description:"A shy student sets out to make one hundred friends with help from a classmate.",why:"Gentle comedy and uplifting stories about friendship.",label:"Friendship goals"},
+  {title:"The Disastrous Life of Saiki K.",episodes:"Multiple seasons",genres:["Comedy","Supernatural","Slice of Life"],mood:["Funny"],length:"Medium",description:"A teenager with powerful psychic abilities just wants an ordinary, quiet life.",why:"Rapid-fire jokes and an entertaining collection of oddball characters.",label:"Comedy chaos"},
+  {title:"Haikyuu!!",episodes:"85 episodes",genres:["Sports","Comedy","Drama"],mood:["Exciting","Feel-good","Emotional"],length:"Long",description:"A determined volleyball player works toward his dream with his teammates.",why:"Funny team dynamics, exciting matches, and uplifting character journeys.",label:"Team spirit"},
+  {title:"Blue Lock",episodes:"Multiple seasons",genres:["Sports","Action","Drama"],mood:["Exciting"],length:"Medium",description:"Strikers compete in an intense training program to become Japan's top forward.",why:"High-energy competition and dramatic sports challenges.",label:"Sports intensity"},
+  {title:"Kuroko's Basketball",episodes:"75 episodes",genres:["Sports","Comedy","Drama"],mood:["Exciting","Feel-good"],length:"Long",description:"A talented basketball team aims for the top with help from an unusually skilled teammate.",why:"Big game moments, teamwork, and fun rivalries.",label:"Court rivals"},
+  {title:"Little Witch Academia",episodes:"25 episodes",genres:["Fantasy","Adventure","Comedy"],mood:["Feel-good","Funny","Exciting"],length:"Short",description:"An enthusiastic girl attends a school for witches and works hard to master magic.",why:"Colorful fantasy adventures and an encouraging message about persistence.",label:"Magical fun"},
+  {title:"Sailor Moon",episodes:"Classic series",genres:["Fantasy","Romance","Adventure"],mood:["Feel-good","Emotional","Exciting"],length:"Long",description:"A group of friends discover magical powers and protect the world together.",why:"Friendship, transformation adventures, and classic magical fantasy.",label:"Magical heroes"},
+  {title:"Cardcaptor Sakura",episodes:"70 episodes",genres:["Fantasy","Adventure","Romance"],mood:["Feel-good","Funny"],length:"Long",description:"A young girl discovers magical cards and takes on the task of collecting them.",why:"Wholesome adventures, charming characters, and lighthearted magic.",label:"Cozy magic"},
+  {title:"Pokémon",episodes:"Long-running",genres:["Adventure","Comedy","Fantasy"],mood:["Feel-good","Exciting","Funny"],length:"Long",description:"A young trainer travels with friends and Pokémon while pursuing big dreams.",why:"Easygoing adventures, friendship, and memorable creatures.",label:"Classic journey"},
+  {title:"Digimon Adventure",episodes:"54 episodes",genres:["Adventure","Action","Fantasy"],mood:["Exciting","Emotional","Feel-good"],length:"Medium",description:"A group of kids find themselves in a digital world with creature partners.",why:"Teamwork, discovery, and exciting fantasy adventures.",label:"Digital adventure"},
+  {title:"Bocchi the Rock!",episodes:"12 episodes",genres:["Comedy","Music","Slice of Life"],mood:["Funny","Feel-good"],length:"Short",description:"A shy guitarist joins a band and slowly finds confidence through music.",why:"Relatable humor, lively music, and supportive friendships.",label:"Band together"},
+  {title:"Laid-Back Camp",episodes:"Multiple seasons",genres:["Slice of Life","Comedy","Adventure"],mood:["Relaxing","Feel-good"],length:"Medium",description:"A group of friends enjoy peaceful camping trips and the outdoors.",why:"A calming watch filled with friendship and scenic adventures.",label:"Relaxing escape"},
+  {title:"Violet Evergarden",episodes:"13 episodes",genres:["Drama","Fantasy"],mood:["Emotional"],length:"Short",description:"A former soldier learns about emotions while writing letters for other people.",why:"Thoughtful storytelling and beautiful character-focused moments.",label:"Emotional journey"},
+  {title:"The Apothecary Diaries",episodes:"Multiple seasons",genres:["Mystery","Drama","Comedy"],mood:["Exciting","Funny"],length:"Medium",description:"A sharp-minded young woman solves unusual mysteries in an imperial palace.",why:"Clever investigations, interesting characters, and witty moments.",label:"Palace mysteries"},
+  {title:"Detective Conan",episodes:"Long-running",genres:["Mystery","Adventure","Comedy"],mood:["Exciting","Funny"],length:"Long",description:"A brilliant young detective solves mysteries while searching for a way to regain his original age.",why:"A huge collection of puzzles, clever deductions, and ongoing mysteries.",label:"Mystery solver"},
+  {title:"A Place Further Than the Universe",episodes:"13 episodes",genres:["Adventure","Drama","Comedy"],mood:["Emotional","Feel-good","Exciting"],length:"Short",description:"Four students set out on an ambitious journey to Antarctica.",why:"An uplifting adventure about friendship, courage, and trying something new.",label:"Big adventure"},
+  {title:"Free!",episodes:"Multiple seasons",genres:["Sports","Drama","Slice of Life"],mood:["Feel-good","Emotional"],length:"Medium",description:"A group of friends reconnect through their love of competitive swimming.",why:"Friendship, teamwork, and personal goals.",label:"Team friendship"},
+  {title:"Welcome to Demon School! Iruma-kun",episodes:"Multiple seasons",genres:["Fantasy","Comedy","Adventure"],mood:["Funny","Feel-good","Exciting"],length:"Long",description:"A kind human student tries to fit in at a school full of demons.",why:"Silly school adventures, lovable characters, and cheerful energy.",label:"Demon school"},
+  {title:"Ranking of Kings",episodes:"23 episodes",genres:["Adventure","Fantasy","Drama"],mood:["Emotional","Exciting","Feel-good"],length:"Short",description:"A young prince faces challenges while proving his courage and kindness.",why:"A moving underdog adventure with memorable characters.",label:"Brave heart"},
+  {title:"The Disastrous Life of Saiki K.",episodes:"Multiple seasons",genres:["Comedy","Supernatural","Slice of Life"],mood:["Funny"],length:"Medium",description:"A psychic teen tries to avoid attention while life keeps getting ridiculous.",why:"Quick jokes and wonderfully chaotic everyday situations.",label:"Psychic comedy"},
+  {title:"Soul Eater",episodes:"51 episodes",genres:["Action","Fantasy","Comedy"],mood:["Exciting","Funny"],length:"Medium",description:"Students at a special academy train to protect their world from dangerous threats.",why:"Stylish supernatural action and a memorable team of friends.",label:"Supernatural action"},
+  {title:"Inuyasha",episodes:"Long-running",genres:["Adventure","Fantasy","Romance","Action"],mood:["Exciting","Emotional"],length:"Long",description:"A modern-day student travels to a fantastical past and joins a quest for magical shards.",why:"A classic blend of adventure, fantasy, and character relationships.",label:"Fantasy quest"},
+  {title:"Yona of the Dawn",episodes:"24 episodes",genres:["Adventure","Fantasy","Romance"],mood:["Exciting","Emotional"],length:"Short",description:"A sheltered princess begins a journey to reclaim her kingdom and find her strength.",why:"Character growth, adventure, and an engaging fantasy world.",label:"Princess quest"},
+  {title:"Natsume's Book of Friends",episodes:"Multiple seasons",genres:["Supernatural","Drama","Slice of Life"],mood:["Relaxing","Emotional","Feel-good"],length:"Long",description:"A teenager who can see spirits returns names to supernatural beings.",why:"Gentle supernatural stories with warmth and reflection.",label:"Gentle spirits"},
+  {title:"Nichijou",episodes:"26 episodes",genres:["Comedy","Slice of Life"],mood:["Funny"],length:"Short",description:"A group of students experience wonderfully absurd everyday situations.",why:"Surreal, energetic comedy and unexpected jokes.",label:"Absurd comedy"},
+  {title:"Dragon Ball",episodes:"Classic series",genres:["Action","Adventure","Comedy","Fantasy"],mood:["Exciting","Funny"],length:"Long",description:"A young martial artist explores the world and meets powerful friends and rivals.",why:"Adventure, humor, and iconic action.",label:"Action classic"},
+  {title:"Dragon Ball Z",episodes:"291 episodes",genres:["Action","Adventure","Fantasy"],mood:["Exciting","Emotional"],length:"Long",description:"Heroes defend their world against increasingly powerful opponents.",why:"Memorable rivalries, dramatic battles, and friendship.",label:"Legendary battles"},
+  {title:"Jujutsu Kaisen",episodes:"Multiple seasons",genres:["Action","Fantasy","Supernatural"],mood:["Exciting","Dark and mysterious"],length:"Medium",description:"Students train to face supernatural curses and protect others.",why:"Fast-paced supernatural action and a strong ensemble cast.",label:"Cursed energy"},
+  {title:"The Yuzuki Family's Four Sons",episodes:"12 episodes",genres:["Drama","Slice of Life","Comedy"],mood:["Feel-good","Emotional"],length:"Short",description:"Four brothers learn to support one another while growing up together.",why:"Warm family moments and gentle everyday storytelling.",label:"Family warmth"}
+];
+const questions = [
+  {title:"Which genres do you enjoy?",hint:"Choose as many as you like.",multi:true,options:["Action","Comedy","Romance","Fantasy","Adventure","Mystery","Horror","Slice of Life","Sports","Sci-Fi"]},
+  {title:"What kind of mood are you looking for?",hint:"Pick the vibe you want from your next show.",multi:false,options:["Emotional","Funny","Exciting","Feel-good","Dark and mysterious","Relaxing"]},
+  {title:"How long should it be?",hint:"No pressure — choose whatever works for you.",multi:false,options:["Short","Medium","Long","Any"]}
+];
+let step=0;
+let answers={genres:[],mood:"",length:"Any"};
+let saved=JSON.parse(localStorage.getItem("animeMatchSaved")||"[]");
+function hideSections(){["home","quiz","results","watchlist","allAnime"].forEach(id=>document.getElementById(id).style.display="none");}
+function showHome(){hideSections();document.getElementById("home").style.display="block";window.scrollTo(0,0);}
+function showAllAnime(){hideSections();document.getElementById("allAnime").style.display="block";renderAllAnime();window.scrollTo(0,0);}
+function renderAllAnime(){
+  const query=(document.getElementById("animeSearch").value||"").trim().toLowerCase();
+  const genre=document.getElementById("genreFilter").value;
+  const matches=anime.filter(item=>item.title.toLowerCase().includes(query)&&(!genre||item.genres.includes(genre)));
+  document.getElementById("libraryCount").textContent=`Showing ${matches.length} of ${anime.length} anime`;
+  document.getElementById("allAnimeGrid").innerHTML=matches.length?matches.map(cardHTML).join(""):'<div class="empty" style="grid-column:1/-1">No anime found. Try another title or genre.</div>';
+}
+function startQuiz(){answers={genres:[],mood:"",length:"Any"};step=0;hideSections();document.getElementById("quiz").style.display="block";renderQuestion();window.scrollTo(0,0);}
+function renderQuestion(){
+  const q=questions[step];
+  document.getElementById("stepCount").textContent=`Question ${step+1} of ${questions.length}`;
+  document.getElementById("progressBar").style.width=`${((step+1)/questions.length)*100}%`;
+  document.getElementById("question").textContent=q.title;
+  document.getElementById("hint").textContent=q.hint;
+  document.getElementById("backBtn").disabled=step===0;
+  document.getElementById("nextBtn").textContent=step===questions.length-1?"Show my matches →":"Next →";
+  const selected=step===0?answers.genres:step===1?[answers.mood]:[answers.length];
+  document.getElementById("options").innerHTML=q.options.map(opt=>`<button class="option ${selected.includes(opt)?"selected":""}" onclick="chooseOption('${opt.replace(/'/g,"\\'")}')">${opt}</button>`).join("");
+}
+function chooseOption(value){
+  if(step===0){answers.genres=answers.genres.includes(value)?answers.genres.filter(x=>x!==value):[...answers.genres,value];}
+  else if(step===1){answers.mood=value;}
+  else{answers.length=value;}
+  renderQuestion();
+}
+function nextStep(){
+  if(step===0&&answers.genres.length===0){alert("Choose at least one genre to continue.");return;}
+  if(step<questions.length-1){step++;renderQuestion();}else{showResults();}
+}
+function previousStep(){if(step>0){step--;renderQuestion();}}
+function scoreAnime(item){
+  let score=0;
+  const genreMatches=answers.genres.filter(g=>item.genres.includes(g)).length;
+  score+=genreMatches*3;
+  if(answers.mood&&item.mood.includes(answers.mood))score+=3;
+  if(answers.length==="Any"||item.length==="Any"||item.length===answers.length)score+=1;
+  return score;
+}
+function showResults(){
+  hideSections();document.getElementById("results").style.display="block";
+  const ranked=[...anime].map(item=>({...item,score:scoreAnime(item)})).sort((a,b)=>b.score-a.score || Math.random()-.5).slice(0,9);
+  document.getElementById("resultSummary").textContent=`Based on ${answers.genres.join(", ")} · ${answers.mood} mood · ${answers.length.toLowerCase()} length. Here are 9 strong matches from a much bigger anime library.`;
+  document.getElementById("resultGrid").innerHTML=ranked.map(cardHTML).join("");
+  window.scrollTo(0,0);
+}
+function cardHTML(item){
+  const isSaved=saved.includes(item.title);
+  return `<article class="anime-card">
+    <div class="poster"><span class="poster-label">${item.label}</span></div>
+    <div class="card-body"><h3>${item.title}</h3><div class="meta">${item.episodes}</div>
+    <p>${item.description}</p><div class="tag-row">${item.genres.slice(0,3).map(g=>`<span class="tag">${g}</span>`).join("")}</div>
+    <p style="min-height:0;margin-bottom:0"><strong style="color:#ff858b">Why it matches:</strong> ${item.why}</p>
+    <button class="save ${isSaved?"saved":""}" onclick="toggleSave('${item.title.replace(/'/g,"\\'")}',this)">${isSaved?"✓ Saved to watchlist":"+ Add to watchlist"}</button></div></article>`;
+}
+function toggleSave(title,button){
+  if(saved.includes(title))saved=saved.filter(x=>x!==title);else saved.push(title);
+  localStorage.setItem("animeMatchSaved",JSON.stringify(saved));
+  if(button){button.classList.toggle("saved");button.textContent=saved.includes(title)?"✓ Saved to watchlist":"+ Add to watchlist";}
+}
+function showWatchlist(){
+  hideSections();document.getElementById("watchlist").style.display="block";
+  const items=anime.filter(a=>saved.includes(a.title));
+  document.getElementById("watchGrid").innerHTML=items.length?items.map(cardHTML).join(""):'<div class="empty" style="grid-column:1/-1">Your watchlist is empty for now. Take the quiz and save anime you want to watch.</div>';
+  window.scrollTo(0,0);
+}
+document.getElementById("popularCards").innerHTML=anime.slice(0,4).map(cardHTML).join("");
+</script>
+</body>
+</html>
